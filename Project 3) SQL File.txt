@@ -1,0 +1,463 @@
+1) Open MySQL 
+
+Microsoft Windows [Version 10.0.26200.8457]
+(c) Microsoft Corporation. All rights reserved.
+--------------------------------------------------------------------
+
+2) Check Version of MySQL 
+
+C:\Users\hp>mysql --version
+mysql  Ver 8.0.46 for Win64 on x86_64 (MySQL Community Server - GPL)
+-------------------------------------------------------------------
+
+3) Connect to a server
+
+C:\Users\hp>mysql -u root -p
+Enter password: ****
+---------------------------------------------------------------------
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 24
+Server version: 8.0.46 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2026, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+------------------------------------------------------------------------------
+4) Show all database
+
+mysql> show databases;
++--------------------+
+| Database           |
++--------------------+
+| information_schema |
+| mysql              |
+| performance_schema |
+| vidyadb            |
++--------------------+
+4 rows in set (0.00 sec)
+------------------------------------------------------------------------------
+5) Create Database(AmazonDb)
+
+mysql> create database amazondb;
+Query OK, 1 row affected (0.01 sec)
+
+# Check Database
+
+mysql> show databases;
++--------------------+
+| Database           |
++--------------------+
+| amazondb           |
+| information_schema |
+| mysql              |
+| performance_schema |
+| vidyadb            |
++--------------------+
+5 rows in set (0.00 sec)
+
+# Select Database
+
+mysql> use amazondb;
+Database changed
+---------------------------------------------------------------------------------
+
+6) Create the tables and insert values into tables
+-------------------------------------------------------------------------------
+	# i)Create User Table
+
+mysql> CREATE TABLE Users (
+    ->     user_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     name VARCHAR(100) NOT NULL,
+    ->     email VARCHAR(100) UNIQUE NOT NULL,
+    ->     phone VARCHAR(15),
+    ->     password VARCHAR(100),
+    ->     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    -> );
+Query OK, 0 rows affected (0.05 sec)
+
+	# Insert Values into table
+
+mysql> INSERT INTO Users (name, email, phone, password)
+    -> VALUES
+    -> ('Vidya Lamkhade', 'vidyalamkhade@gmail.com', '9876543210', 'pass123'),
+    -> ('Dipak Chaudhari', 'dipkchaudhari@gmail.com', '9123456780', 'pass171');
+Query OK, 2 rows affected (0.01 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+	# Show values in table
+
+mysql> select * from Users;
++---------+-----------------+-------------------------+------------+----------+---------------------+
+| user_id | name            | email                   | phone      | password | created_at          |
++---------+-----------------+-------------------------+------------+----------+---------------------+
+|       1 | Vidya Lamkhade  | vidyalamkhade@gmail.com | 9876543210 | pass123  | 2026-06-02 12:01:30 |
+|       2 | Dipak Chaudhari | dipkchaudhari@gmail.com | 9123456780 | pass171  | 2026-06-02 12:01:30 |
++---------+-----------------+-------------------------+------------+----------+---------------------+
+2 rows in set (0.00 sec)
+-----------------------------------------------------------------------------------------------------------------
+	# ii)Create Categories table
+
+mysql> CREATE TABLE Categories (
+    ->     category_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     category_name VARCHAR(100)
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+	# Insert Values into table
+
+mysql> INSERT INTO Categories (category_name)
+    -> VALUES ('Electronics'), ('Fashion'), ('Books');
+Query OK, 3 rows affected (0.00 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+	# Show values in table
+
+mysql> select * from Categories;
++-------------+---------------+
+| category_id | category_name |
++-------------+---------------+
+|           1 | Electronics   |
+|           2 | Fashion       |
+|           3 | Books         |
++-------------+---------------+
+3 rows in set (0.00 sec)
+-------------------------------------------------------------------------------------------------------------------
+	# iii)Create Products table
+
+mysql> CREATE TABLE Products (
+    ->     product_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     product_name VARCHAR(150),
+    ->     price DECIMAL(10,2),
+    ->     stock INT,
+    ->     category_id INT,
+    ->     FOREIGN KEY (category_id) REFERENCES Categories(category_id)
+    -> );
+Query OK, 0 rows affected (0.04 sec)
+
+	# Insert Values into table
+
+mysql> INSERT INTO Products (product_name, price, stock, category_id)
+    -> VALUES
+    -> ('Laptop', 55000, 10, 1),
+    -> ('T-Shirt', 499, 50, 2),
+    -> ('Harry Potter Book', 799, 30, 3);
+Query OK, 3 rows affected (0.01 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+	# Show values in table
+
+mysql> select * from Products;
++------------+-------------------+----------+-------+-------------+
+| product_id | product_name      | price    | stock | category_id |
++------------+-------------------+----------+-------+-------------+
+|          1 | Laptop            | 55000.00 |    10 |           1 |
+|          2 | T-Shirt           |   499.00 |    50 |           2 |
+|          3 | Harry Potter Book |   799.00 |    30 |           3 |
++------------+-------------------+----------+-------+-------------+
+3 rows in set (0.00 sec)
+-----------------------------------------------------------------------------------------------------------------------
+
+	# iv)Create Cart table
+
+mysql> CREATE TABLE Cart (
+    ->     cart_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     user_id INT,
+    ->     product_id INT,
+    ->     quantity INT,
+    ->     FOREIGN KEY (user_id) REFERENCES Users(user_id),
+    ->     FOREIGN KEY (product_id) REFERENCES Products(product_id)
+    -> );
+Query OK, 0 rows affected (0.05 sec)
+
+	# Insert Values into table
+
+mysql> INSERT INTO Cart (user_id, product_id, quantity)
+    -> VALUES (1, 1, 1), (2, 2, 2);
+Query OK, 2 rows affected (0.01 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+	# Show values in table
+
+mysql> select * from Cart;
++---------+---------+------------+----------+
+| cart_id | user_id | product_id | quantity |
++---------+---------+------------+----------+
+|       1 |       1 |          1 |        1 |
+|       2 |       2 |          2 |        2 |
++---------+---------+------------+----------+
+2 rows in set (0.00 sec)
+--------------------------------------------------------------------------------------------------------
+	# v)Create Orders table
+
+mysql> CREATE TABLE Orders (
+    ->     order_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     user_id INT,
+    ->     total_amount DECIMAL(10,2),
+    ->     status VARCHAR(50),
+    ->     order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    ->     FOREIGN KEY (user_id) REFERENCES Users(user_id)
+    -> );
+Query OK, 0 rows affected (0.04 sec)
+	
+	# Insert Values into table
+
+mysql> INSERT INTO Orders (user_id, total_amount, status)
+    -> VALUES (1, 55000, 'Confirmed'), (2, 998, 'Pending');
+Query OK, 2 rows affected (0.01 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+	# Show values in table
+
+mysql> select * from Orders;
++----------+---------+--------------+-----------+---------------------+
+| order_id | user_id | total_amount | status    | order_date          |
++----------+---------+--------------+-----------+---------------------+
+|        1 |       1 |     55000.00 | Confirmed | 2026-06-02 12:06:02 |
+|        2 |       2 |       998.00 | Pending   | 2026-06-02 12:06:02 |
++----------+---------+--------------+-----------+---------------------+
+2 rows in set (0.00 sec)
+-----------------------------------------------------------------------------------------------------------------------
+	# vi)Create Orders table
+
+mysql> CREATE TABLE Order_Items (
+    ->     order_item_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     order_id INT,
+    ->     product_id INT,
+    ->     quantity INT,
+    ->     price DECIMAL(10,2),
+    ->     FOREIGN KEY (order_id) REFERENCES Orders(order_id),
+    ->     FOREIGN KEY (product_id) REFERENCES Products(product_id)
+    -> );
+Query OK, 0 rows affected (0.04 sec)
+
+	# Insert Values into table
+
+mysql> INSERT INTO Order_Items (order_id, product_id, quantity, price)
+    -> VALUES (1, 1, 1, 55000), (2, 2, 2, 499);
+Query OK, 2 rows affected (0.01 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+	# Show values in table
+
+mysql> select * from Order_Items;
++---------------+----------+------------+----------+----------+
+| order_item_id | order_id | product_id | quantity | price    |
++---------------+----------+------------+----------+----------+
+|             1 |        1 |          1 |        1 | 55000.00 |
+|             2 |        2 |          2 |        2 |   499.00 |
++---------------+----------+------------+----------+----------+
+2 rows in set (0.00 sec)
+--------------------------------------------------------------------------------------------------------------------
+	# vii)Create Payment table
+
+mysql> CREATE TABLE Payments (
+    ->     payment_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     order_id INT,
+    ->     method VARCHAR(50),
+    ->     status VARCHAR(50),
+    ->     payment_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    ->     FOREIGN KEY (order_id) REFERENCES Orders(order_id)
+    -> );
+Query OK, 0 rows affected (0.04 sec)
+
+	# Insert Values into table
+
+mysql> INSERT INTO Payments (order_id, method, status)
+    -> VALUES (1, 'UPI', 'Paid'), (2, 'Card', 'Pending');
+Query OK, 2 rows affected (0.01 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+	# Show values in table
+
+mysql> select * from Payments;
++------------+----------+--------+---------+---------------------+
+| payment_id | order_id | method | status  | payment_date        |
++------------+----------+--------+---------+---------------------+
+|          1 |        1 | UPI    | Paid    | 2026-06-02 12:08:11 |
+|          2 |        2 | Card   | Pending | 2026-06-02 12:08:11 |
++------------+----------+--------+---------+---------------------+
+2 rows in set (0.00 sec)
+------------------------------------------------------------------------------------------------------------------------
+	# viii)Create Reviews table
+
+mysql> CREATE TABLE Reviews (
+    ->     review_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->     user_id INT,
+    ->     product_id INT,
+    ->     rating INT,
+    ->     comment TEXT,
+    ->     FOREIGN KEY (user_id) REFERENCES Users(user_id),
+    ->     FOREIGN KEY (product_id) REFERENCES Products(product_id)
+    -> );
+Query OK, 0 rows affected (0.05 sec)
+
+	# Insert Values into table
+
+mysql> INSERT INTO Reviews (user_id, product_id, rating, comment)
+    -> VALUES
+    -> (1, 1, 5, 'Excellent Laptop'),
+    -> (2, 2, 4, 'Good quality');
+Query OK, 2 rows affected (0.01 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+	# Show values in table
+
+mysql> select * from Reviews;
++-----------+---------+------------+--------+------------------+
+| review_id | user_id | product_id | rating | comment          |
++-----------+---------+------------+--------+------------------+
+|         1 |       1 |          1 |      5 | Excellent Laptop |
+|         2 |       2 |          2 |      4 | Good quality     |
++-----------+---------+------------+--------+------------------+
+2 rows in set (0.00 sec)
+--------------------------------------------------------------------------------------------------------------------------------------------------
+7) Shows the all tables in the database
+
+mysql> select * from tables;
+ERROR 1146 (42S02): Table 'amazondb.tables' doesn't exist
+mysql> show tables;
++--------------------+
+| Tables_in_amazondb |
++--------------------+
+| cart               |
+| categories         |
+| order_items        |
+| orders             |
+| payments           |
+| products           |
+| reviews            |
+| users              |
++--------------------+
+8 rows in set (0.00 sec)
+---------------------------------------------------------------------------------------------------------------------------------------------------
+8) Show product list with category
+
+mysql> select p.product_name, p.price, c.category_name
+    -> from products p join categories c
+    -> on p.category_id = c.category_id;
++-------------------+----------+---------------+
+| product_name      | price    | category_name |
++-------------------+----------+---------------+
+| Laptop            | 55000.00 | Electronics   |
+| T-Shirt           |   499.00 | Fashion       |
+| Harry Potter Book |   799.00 | Books         |
++-------------------+----------+---------------+
+3 rows in set (0.01 sec)
+-------------------------------------------------------------------------------------------------------------------------------------------------
+9) Show Cart details
+mysql> SELECT u.name, p.product_name, c.quantity
+    -> FROM Cart c
+    -> JOIN Users u ON c.user_id = u.user_id
+    -> JOIN Products p ON c.product_id = p.product_id;
++-----------------+--------------+----------+
+| name            | product_name | quantity |
++-----------------+--------------+----------+
+| Vidya Lamkhade  | Laptop       |        1 |
+| Dipak Chaudhari | T-Shirt      |        2 |
++-----------------+--------------+----------+
+2 rows in set (0.00 sec)
+----------------------------------------------------------------------------------------
+
+10) Show payment status 
+
+mysql> SELECT o.order_id, p.method, p.status
+    -> FROM Payments p
+    -> JOIN Orders o ON p.order_id = o.order_id;
++----------+--------+---------+
+| order_id | method | status  |
++----------+--------+---------+
+|        1 | UPI    | Paid    |
+|        2 | Card   | Pending |
++----------+--------+---------+
+2 rows in set (0.00 sec)
+-------------------------------------------------------------------------------------------
+
+11) Show Product ratings
+
+mysql> SELECT pr.product_name, r.rating, r.comment
+    -> FROM Reviews r
+    -> JOIN Products pr ON r.product_id = pr.product_id;
++--------------+--------+------------------+
+| product_name | rating | comment          |
++--------------+--------+------------------+
+| Laptop       |      5 | Excellent Laptop |
+| T-Shirt      |      4 | Good quality     |
++--------------+--------+------------------+
+2 rows in set (0.00 sec)
+-------------------------------------------------------------------------------------------
+12) Use the Group by and Average
+
+mysql> SELECT category_id, COUNT(*) AS total_products
+    -> FROM Products
+    -> GROUP BY category_id;
++-------------+----------------+
+| category_id | total_products |
++-------------+----------------+
+|           1 |              1 |
+|           2 |              1 |
+|           3 |              1 |
++-------------+----------------+
+3 rows in set (0.01 sec)
+
+mysql> SELECT AVG(rating) FROM Reviews;
++-------------+
+| AVG(rating) |
++-------------+
+|      4.5000 |
++-------------+
+1 row in set (0.01 sec)
+-------------------------------------------------------------------------------------------
+
+13) Inner Join (Users + Products)
+
+mysql> SELECT u.name, o.order_id, o.total_amount
+    -> FROM Users u
+    -> INNER JOIN Orders o
+    -> ON u.user_id = o.user_id;
++-----------------+----------+--------------+
+| name            | order_id | total_amount |
++-----------------+----------+--------------+
+| Vidya Lamkhade  |        1 |     55000.00 |
+| Dipak Chaudhari |        2 |       998.00 |
++-----------------+----------+--------------+
+2 rows in set (0.00 sec)
+-------------------------------------------------------------------------------------------
+
+14) Left Join (Users + Orders)
+
+mysql> SELECT u.name, o.order_id, o.total_amount
+    -> FROM Users u
+    -> LEFT JOIN Orders o
+    -> ON u.user_id = o.user_id;
++-----------------+----------+--------------+
+| name            | order_id | total_amount |
++-----------------+----------+--------------+
+| Vidya Lamkhade  |        1 |     55000.00 |
+| Dipak Chaudhari |        2 |       998.00 |
++-----------------+----------+--------------+
+2 rows in set (0.00 sec)
+-------------------------------------------------------------------------------------------
+
+15) Full Outer Join 
+	MySQL does not support Full Join directly, so we simulate it using UNION
+
+mysql> SELECT u.name, o.order_id
+    -> FROM Users u
+    -> LEFT JOIN Orders o ON u.user_id = o.user_id
+    ->
+    -> UNION
+    ->
+    -> SELECT u.name, o.order_id
+    -> FROM Users u
+    -> RIGHT JOIN Orders o ON u.user_id = o.user_id;
++-----------------+----------+
+| name            | order_id |
++-----------------+----------+
+| Vidya Lamkhade  |        1 |
+| Dipak Chaudhari |        2 |
++-----------------+----------+
+2 rows in set (0.01 sec)
